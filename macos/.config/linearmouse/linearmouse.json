@@ -1,5 +1,5 @@
 {
-  "$schema" : "https:\/\/schema.linearmouse.app\/0.11.4",
+  "$schema" : "https:\/\/schema.linearmouse.app\/0.13.0",
   "schemes" : [
     {
       "if" : {
@@ -22,23 +22,6 @@
     },
     {
       "buttons" : {
-        "gesture" : {
-          "actions" : {
-            "down" : "appExpose",
-            "left" : "missionControl.spaceLeft",
-            "right" : "missionControl.spaceRight",
-            "up" : "missionControl"
-          },
-          "enabled" : false,
-          "threshold" : 50,
-          "trigger" : {
-            "button" : 2,
-            "command" : false,
-            "control" : false,
-            "option" : false,
-            "shift" : false
-          }
-        },
         "mappings" : [
           {
             "action" : {
@@ -48,11 +31,11 @@
                 "tab"
               ]
             },
-            "command" : false,
-            "control" : false,
-            "option" : false,
-            "scroll" : "right",
-            "shift" : false
+            "trigger" : {
+              "input" : {
+                "wheel" : "right"
+              }
+            }
           },
           {
             "action" : {
@@ -61,30 +44,34 @@
                 "tab"
               ]
             },
-            "command" : false,
-            "control" : false,
-            "option" : false,
-            "scroll" : "left",
-            "shift" : false
+            "trigger" : {
+              "input" : {
+                "wheel" : "left"
+              }
+            }
           },
           {
-            "action" : {
-              "keyPress" : [
-                "option",
-                "space"
-              ]
+            "outcomes" : {
+              "press" : {
+                "action" : {
+                  "keyPress" : [
+                    "option",
+                    "space"
+                  ]
+                },
+                "behavior" : "hold"
+              }
             },
-            "button" : {
-              "controlID" : 237,
-              "kind" : "logitechControl",
-              "productID" : 45085,
-              "serialNumber" : "D28F4F0BAB09E01A"
-            },
-            "command" : false,
-            "control" : false,
-            "hold" : true,
-            "option" : false,
-            "shift" : false
+            "trigger" : {
+              "input" : {
+                "button" : {
+                  "controlID" : 237,
+                  "kind" : "logitechControl",
+                  "productID" : 45085,
+                  "serialNumber" : "D28F4F0BAB09E01A"
+                }
+              }
+            }
           }
         ]
       },
@@ -103,41 +90,101 @@
       "buttons" : {
         "mappings" : [
           {
-            "action" : {
-              "keyPress" : [
-                "control",
-                "shift",
-                "tab"
-              ]
+            "outcomes" : {
+              "shortPress" : {
+                "keyPress" : [
+                  "control",
+                  "shift",
+                  "tab"
+                ]
+              }
             },
-            "button" : {
-              "controlID" : 91,
-              "kind" : "logitechControl",
-              "productID" : 16495,
-              "serialNumber" : "9543061E"
-            },
-            "command" : false,
-            "control" : false,
-            "option" : false,
-            "shift" : false
+            "trigger" : {
+              "input" : {
+                "button" : {
+                  "controlID" : 91,
+                  "kind" : "logitechControl",
+                  "productID" : 45085,
+                  "serialNumber" : "D28F4F0BAB09E01A"
+                }
+              }
+            }
           },
           {
-            "action" : {
-              "keyPress" : [
-                "control",
-                "tab"
-              ]
+            "outcomes" : {
+              "shortPress" : {
+                "keyPress" : [
+                  "control",
+                  "tab"
+                ]
+              }
             },
-            "button" : {
-              "controlID" : 93,
-              "kind" : "logitechControl",
-              "productID" : 16495,
-              "serialNumber" : "9543061E"
+            "trigger" : {
+              "input" : {
+                "button" : {
+                  "controlID" : 93,
+                  "kind" : "logitechControl",
+                  "productID" : 45085,
+                  "serialNumber" : "D28F4F0BAB09E01A"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "if" : {
+        "app" : "com.apple.Safari",
+        "device" : {
+          "category" : "mouse",
+          "productID" : "0xb01d",
+          "serialNumber" : "D28F4F0BAB09E01A",
+          "vendorID" : "0x46d"
+        }
+      }
+    },
+    {
+      "buttons" : {
+        "mappings" : [
+          {
+            "outcomes" : {
+              "shortPress" : {
+                "keyPress" : [
+                  "control",
+                  "shift",
+                  "tab"
+                ]
+              }
             },
-            "command" : false,
-            "control" : false,
-            "option" : false,
-            "shift" : false
+            "trigger" : {
+              "input" : {
+                "button" : {
+                  "controlID" : 91,
+                  "kind" : "logitechControl",
+                  "productID" : 16495,
+                  "serialNumber" : "9543061E"
+                }
+              }
+            }
+          },
+          {
+            "outcomes" : {
+              "shortPress" : {
+                "keyPress" : [
+                  "control",
+                  "tab"
+                ]
+              }
+            },
+            "trigger" : {
+              "input" : {
+                "button" : {
+                  "controlID" : 93,
+                  "kind" : "logitechControl",
+                  "productID" : 16495,
+                  "serialNumber" : "9543061E"
+                }
+              }
+            }
           }
         ]
       },
