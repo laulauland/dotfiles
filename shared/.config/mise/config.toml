@@ -32,6 +32,7 @@ run = [
 "~/.claude" = { source = "~/code/laulauland/dotfiles/shared/.claude", mode = "symlink-each" }
 "~/.codex" = { source = "~/code/laulauland/dotfiles/shared/.codex", mode = "symlink-each" }
 "~/.cursor" = { source = "~/code/laulauland/dotfiles/shared/.cursor", mode = "symlink-each" }
+"~/.gemini/config" = { source = "~/code/laulauland/dotfiles/shared/.gemini/config", mode = "symlink-each" }
 "~/.pi" = { source = "~/code/laulauland/dotfiles/shared/.pi", mode = "symlink-each" }
 "~/.local/bin" = { source = "~/code/laulauland/dotfiles/shared/.local/bin", mode = "symlink-each" }
 "~/.ssh/rc" = "~/code/laulauland/dotfiles/shared/.ssh/rc"
