@@ -18,3 +18,48 @@ for key, direction in pairs({ ["ctrl+h"] = "left", ["ctrl+j"] = "down", ["ctrl+k
 		return true
 	end)
 end
+
+-- Annotate: select text in a pane, press ctrl+space then a, write a note in the
+-- floating prompt, press Enter. The quote and the note are pasted into the
+-- pane's input (Claude Code shows it as pasted text). Nothing is submitted.
+-- Works for panes on remote hosts too (e.g. gondor): the prompt runs there.
+-- See annotate/runner.lua and annotate/tui.py.
+do
+	local config_dir = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/rex"
+	local rex_bin = "rex"
+	for _, path in ipairs({
+		os.getenv("HOME")
+			.. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex",
+		"/usr/bin/rex",
+	}) do
+		local f = io.open(path, "r")
+		if f then
+			f:close()
+			rex_bin = path
+			break
+		end
+	end
+
+	rex.action({
+		name = "annotate_selection",
+		title = "Annotate: Paste Selection with a Note into This Pane",
+		run = function(ctx)
+			if not ctx.block_id or ctx.block_id == "" then
+				return
+			end
+			rex.client.queue("pane.copy")
+			-- Detached so the key handler returns at once. The runner logs to
+			-- ~/.local/state/rex-annotate/runner.log.
+			rex.exec.start({
+				rex_bin,
+				"do",
+				config_dir .. "/annotate/runner.lua",
+				"session_id=" .. tostring(ctx.session_id),
+				"block_id=" .. ctx.block_id,
+				"server=" .. (type(ctx.server) == "string" and ctx.server or ""),
+				"delay_ms=120",
+			}, { detach = true })
+		end,
+	})
+	rex.bind("ctrl+space>a", "annotate_selection")
+end
