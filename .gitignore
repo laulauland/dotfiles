@@ -24,5 +24,8 @@ shared/.agents/skills/synced/
 # Third-party skills cloned with jj into ~/.local/share/agent-skills and linked here.
 shared/.agents/skills/anatomy
 
+# Installed by terminal-browser; a link into ~/.local/share/terminal-browser.
+shared/.agents/skills/terminal-browser
+
 # Python bytecode caches.
 __pycache__/
