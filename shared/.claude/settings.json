@@ -8,6 +8,7 @@
     ],
     "defaultMode": "auto"
   },
+  "model": "fable",
   "hooks": {
     "Notification": [
       {
@@ -82,9 +83,17 @@
     "figma@claude-plugins-official": true,
     "slack@claude-plugins-official": true,
     "cloudflare@claude-plugins-official": true,
-    "cc-plugin-you-should-know@builtin": true
+    "cc-plugin-you-should-know@builtin": true,
+    "planetscale@planetscale": true
   },
-  "extraKnownMarketplaces": {},
+  "extraKnownMarketplaces": {
+    "planetscale": {
+      "source": {
+        "source": "github",
+        "repo": "planetscale/claude-plugin"
+      }
+    }
+  },
   "alwaysThinkingEnabled": true,
   "effortLevel": "xhigh",
   "modelSettings": {
@@ -134,6 +143,7 @@
   "skipWorkflowUsageWarning": true,
   "theme": "auto",
   "editorMode": "normal",
+  "verbose": false,
   "switchModelsOnFlag": false,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
