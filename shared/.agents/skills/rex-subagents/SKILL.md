@@ -1,30 +1,56 @@
 ---
 name: rex-subagents
-description: Spawn rlm.spawn subagents with a live Rex tab so the user can follow them, and call the Rex server API from Python. Use for long-running or user-watchable subagents when running inside Rex (REX_SESSION set).
+description: Run subagents as Rex blocks on an oversight ladder (hidden, float, split/stack, tab) so the user can watch and steer them. Use inside Rex (REX_BLOCK set) before spawning a subagent or a fan-out of workers.
 ---
 
 # Rex subagents
 
-Subagents are always created with `rlm.spawn`. This skill adds a background Rex
-tab that runs `prime-agent --resume <child session_id>`, a live viewer of the
-daemon session. The child stays my child: `agent_message`, `rlm.collect`, and
-`rlm.list_subagents` work. Closing the tab does not stop the child. The user can
-type into the tab.
+Inside Rex, a subagent is this harness's own agent CLI in a Rex block, not an
+in-process call. The block can be read, the user can type into it, and it can
+change rung while it runs.
 
-```python
-h, win = await rex_subagents(prompt, name="worker")  # = spawn_in_rex; extra kwargs go to rlm.spawn
-win = await rex_subagents.watch_in_rex(h)       # tab for an already-spawned child
-await rex_subagents.close_rex_window(win)       # on cleanup
-await rex_subagents.rex_api("session.view")     # any Rex API method; session.* default to $REX_SESSION
+## Oversight ladder
+
+Pick the lowest rung that gives the user the oversight the task needs.
+
+| Rung | Where | Use when |
+| --- | --- | --- |
+| `hidden` | detached block, in no window | only the result matters: lookups, checks, read-only work |
+| `float` | floating layer over my tab | short work worth a glance |
+| `split`, `stack` | pane right of mine; more workers stacked below it | work that changes files or runs long; a fan-out |
+| `tab` | its own named tab | the user will steer the child; risky or hard-to-reverse work |
+
+Move a child up a rung when it blocks, asks a question, or leaves its brief.
+Move it down when the user no longer needs to watch.
+
+In a swarm or workflow, a tab groups one phase: the first worker of the phase
+opens the tab, and the other workers split or stack beside it with `-b`. Name
+the tab for the phase and close it when the phase's results are read.
+
+## Commands
+
+`rex-agent` is in this skill's folder. `spawn` prints the new block's ID and
+never takes focus.
+
+```sh
+b=$(rex-agent spawn hidden "Lockfile check" -c "$dir" -- claude -p "$brief")
+w1=$(rex-agent spawn split "Worker 1" -- claude "$brief1")
+w2=$(rex-agent spawn stack "Worker 2" -b "$w1" -- claude "$brief2")
+p1=$(rex-agent spawn tab "Review phase" -- claude "$brief3")   # phase tab
+p2=$(rex-agent spawn split "Reviewer 2" -b "$p1" -- claude "$brief4")
+rex-agent show "$b" split            # move a running block: hidden, float, split, stack
+
+rex wait --for 10m "$b"              # exit status of the child
+rex capture -b "$b" --trim           # its output; the block stays open after exit
+rex block close "$b"                 # after the result is read
 ```
 
-`rex_api` wraps `rex api call METHOD @args.json`. Discover methods with
-`rex api list` and `rex api describe METHOD --json`. Rex has no Python SDK; do
-not talk to its socket directly.
-
-## Rules
-
-- Use it for long-running workers or fan-outs worth watching, not trivial one-shots.
-- Keep the handle and window; close the tab when the child is done or deleted.
-- A new child receives its prompt only after my turn ends. While I wait in-turn it
-  looks idle (messageCount 0). End the turn; do not re-send the task.
+- **Hidden children run headless** (`claude -p`, `pi -p`, `codex exec`). The exit
+  is the completion event and the pane holds the answer.
+- **Visible children run interactive**, so the user sees the work and can type.
+  They do not exit: the brief names a result file, and the file is the
+  completion event.
+- **Label each block with its task.** Close every block you spawned before the
+  final report.
+- A running block cannot become a tab. If a child needs the `tab` rung later,
+  `show` it as `split`.

@@ -1,10 +1,10 @@
 ---
-name: plan-jj-work
-description: Plan and execute staged work as empty jj revisions whose descriptions carry goals, acceptance criteria, scope, verification, and deviations. Use when turning a spec into phased or sliced work in a jj repository or continuing such a plan.
+name: jj-stack
+description: Plan and execute staged work as a jj stack of individually mergeable revisions whose descriptions carry goals, acceptance criteria, scope, verification, and deviations. Use when turning a spec into phased or sliced work in a jj repository or continuing such a stack.
 allowed-tools: Bash(jj:*), Bash(pando:*), Bash(pd:*), Bash(fd:*), Bash(rg:*)
 ---
 
-# Plan jj Work
+# jj Stack
 
 Turn a spec into a graph of empty jj revisions, one per stage, where each
 revision's description *is* the plan for that stage. As work proceeds, fill each
@@ -26,6 +26,17 @@ until the user has confirmed the plan.
    something verifiable. Decide ordering from real dependencies: stages that depend
    on each other form a **linear stack**; stages that are independent are laid out
    as **siblings** (sharing a parent) so they can be implemented in parallel.
+
+   Cut every stage so its revision is **individually mergeable**: trunk plus the
+   stack up to and including that revision builds, passes the checks, and is safe
+   to ship if nothing above it ever lands. A stage may depend on the revisions
+   below it, never on one above it. So:
+   - A stage carries its own tests, and every caller its change breaks is updated
+     in the same stage.
+   - New code that nothing reaches yet is fine. A half-wired path that users can
+     reach is not: wire it up in the stage that completes it.
+   - "Fix it in a later stage" is not a stage boundary. If a split leaves an
+     intermediate revision broken, re-cut the stages.
 
 3. **Place the base.**
    - If the spec lives in the source tree, put it at the base of the stack — its
@@ -95,9 +106,9 @@ stages. Layer on whichever shape fits:
 - **Adversarial spec verification** — once it looks done, have independent agents
   try to prove the stage violates its acceptance criteria or the spec. Mark the
   stage done only if they fail to break it. Use for high-stakes or subtle stages.
-- **Diagnose loop** — if the stage is a bug fix without a reliable reproduction, read `../engineering-principles/DIAGNOSE_HARD_BUGS.md`
-  (reproduce → hypothesise → instrument → fix → regression test) instead of plain
-  implement.
+- **Diagnose loop** — if the stage is a bug fix without a reliable reproduction,
+  build a fast pass/fail reproduction first, then hypothesise → instrument → fix →
+  regression test, instead of plain implement.
 
 **Parallel siblings.** For independent sibling stages, give each its own
 copy-on-write workspace with `pando` (`pd`) and implement them concurrently,
@@ -108,7 +119,9 @@ build a megamerge.
 
 **Gate before moving on.** A stage is done only when every acceptance-criteria
 checkbox is genuinely met — tick them in the description with `jj describe` — and
-the Verification steps pass. Do not advance to the next stage with unmet criteria
+the Verification steps pass with that revision checked out, not only at the top
+of the stack. A stage that is green only with a later stage applied is not
+mergeable: move the missing piece down into it. Do not advance to the next stage with unmet criteria
 unless the user approves the gap.
 
 **Record deviations.** Whenever the implementation departs from the plan, append a
@@ -121,6 +134,8 @@ proceeding.
 
 - The jj description is the source of truth for each stage. Keep it current as you
   work, including checkboxes and deviations.
+- Every revision is individually mergeable. After a rebase or a change to a lower
+  stage, run the checks again on each revision above it.
 - One revision per stage. Never collapse stages, and never lose a stage's planned
   description when filling it.
 - Plan first, confirm, then execute. Re-confirm with the user before reordering or

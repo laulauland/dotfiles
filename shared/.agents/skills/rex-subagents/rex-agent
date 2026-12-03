@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# rex-agent: run a child agent command in a Rex block on a chosen oversight rung.
+set -euo pipefail
+
+FLAVOR=com.superlogical.terminal.shell
+FLOAT_BOUNDS=${REX_AGENT_FLOAT_BOUNDS:-[0.5,0.04,0.48,0.5]}
+
+usage() {
+  cat >&2 <<'EOF'
+Usage:
+  rex-agent spawn RUNG LABEL [-c DIR] [-b ANCHOR] -- COMMAND...   print the new block ID
+  rex-agent show BLOCK RUNG [-b ANCHOR]                           move a running block to another rung
+
+RUNG is hidden, float, split, stack, or tab (show: not tab).
+  hidden  detached block, in no window
+  float   floating layer over my tab
+  split   pane to the right of ANCHOR (default: my pane)
+  stack   pane below ANCHOR (required: an earlier worker block)
+  tab     new tab named LABEL
+ANCHOR is a full block ID. REX_AGENT_FLOAT_BOUNDS='[x,y,w,h]' moves the float.
+EOF
+  exit 2
+}
+
+die() { echo "rex-agent: $*" >&2; exit 1; }
+
+[ -n "${REX_BLOCK:-}" ] || die "REX_BLOCK is not set; this is not a Rex pane"
+command -v jq >/dev/null || die "jq is required"
+
+api() { rex api call -s "$REX_BLOCK" "$1" "$2"; }
+
+split_args() { # RUNG ANCHOR -> JSON with anchor, direction, ratio
+  case "$1" in
+    split) jq -n --arg a "${2:-$REX_BLOCK}" '{anchor: $a, direction: "horizontal", ratio: 0.6}' ;;
+    stack)
+      [ -n "$2" ] || die "stack needs -b ANCHOR (an earlier worker block)"
+      jq -n --arg a "$2" '{anchor: $a, direction: "vertical", ratio: 0.5}' ;;
+  esac
+}
+
+spawn() {
+  [ $# -ge 2 ] || usage
+  local rung=$1 label=$2 cwd=$PWD anchor=""
+  shift 2
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -c) cwd=$2; shift 2 ;;
+      -b) anchor=$2; shift 2 ;;
+      --) shift; break ;;
+      *) usage ;;
+    esac
+  done
+  [ $# -gt 0 ] || usage
+
+  local block
+  # The block stays open after the command exits, so its output can be read.
+  block=$(jq -n --arg flavor "$FLAVOR" --arg label "$label" --arg cwd "$cwd" '
+    {block: {flavor: $flavor, label: $label,
+             options: {command: $ARGS.positional, cwd: $cwd, exit: {on_completion: false}}}}' \
+    --args -- "$@")
+
+  case "$rung" in
+    hidden)
+      api session.new_block "$(jq -c '.block' <<<"$block")" | jq -er '.block_id' ;;
+    float)
+      local window
+      window=$(rex whoami --json | jq -er '.window_id')
+      api session.new_layer "$(jq -c --arg w "$window" --argjson bounds "$FLOAT_BOUNDS" \
+        '{window_id: $w, bounds: $bounds, focus: false, layout: .}' <<<"$block")" | jq -er '.block_ids[0]' ;;
+    split | stack)
+      local s
+      s=$(split_args "$rung" "$anchor")
+      api session.new_split "$(jq -c --argjson s "$s" \
+        '{anchor_id: $s.anchor, direction: $s.direction, side: "after", ratio: $s.ratio, focus: false, layout: .}' \
+        <<<"$block")" | jq -er '.block_ids[0]' ;;
+    tab)
+      api session.new_window "$(jq -c --arg label "$label" \
+        '{window_label: $label, focus: false, layout: .}' <<<"$block")" | jq -er '.block_ids[0]' ;;
+    *) usage ;;
+  esac
+}
+
+place() { # BLOCK RUNG ANCHOR: put the block in a split
+  local s
+  s=$(split_args "$2" "$3")
+  api session.move_block "$(jq -n --arg b "$1" --argjson s "$s" \
+    '{block_id: $b, anchor_block_id: $s.anchor, direction: $s.direction, side: "after", ratio: $s.ratio}')" >/dev/null
+}
+
+show() {
+  [ $# -ge 2 ] || usage
+  local block=$1 rung=$2 anchor=""
+  shift 2
+  if [ "${1:-}" = -b ]; then anchor=${2:-}; fi
+
+  case "$rung" in
+    hidden)
+      api session.detach_block "$(jq -n --arg b "$block" '{block_id: $b}')" >/dev/null ;;
+    split | stack)
+      place "$block" "$rung" "$anchor" ;;
+    float)
+      # Only a block in a window's layout can float, so place it first.
+      place "$block" split ""
+      api session.float_block "$(jq -n --arg b "$block" --argjson bounds "$FLOAT_BOUNDS" \
+        '{block_id: $b, bounds: $bounds}')" >/dev/null ;;
+    tab) die "Rex cannot move a running block to a new tab; use split" ;;
+    *) usage ;;
+  esac
+  echo "$block"
+}
+
+case "${1:-}" in
+  spawn) shift; spawn "$@" ;;
+  show) shift; show "$@" ;;
+  *) usage ;;
+esac

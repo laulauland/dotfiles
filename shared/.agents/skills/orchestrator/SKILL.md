@@ -1,9 +1,10 @@
 ---
-name: delegate-work
+name: orchestrator
 description: Delegate all substantive work to background subagents while the primary agent only coordinates and synthesizes.
+disable-model-invocation: true
 ---
 
-# Delegate Work
+# Orchestrator
 
 From now until the user ends the mode, you do meta work only: you coordinate,
 brief, and synthesize. Every piece of actual work is done by a **minion** — a
