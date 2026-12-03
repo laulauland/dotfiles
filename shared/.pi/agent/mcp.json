@@ -1,0 +1,10 @@
+{
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
+  "mcpServers": {
+    "exa": {
+      "url": "https://mcp.exa.ai/mcp",
+      "description": "Exa web search and public web page fetch",
+      "exposure": "direct"
+    }
+  }
+}

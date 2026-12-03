@@ -24,7 +24,6 @@ exec mise dotfiles apply --yes -E "$env"
 [tasks.bootstrap]
 description = "Install runtime dependencies for managed agent extensions"
 run = [
-  'bun install --cwd "$HOME/.pi/agent/extensions/web-tools" --frozen-lockfile --production',
   'bash "$HOME/code/laulauland/dotfiles/shared/.config/mise/hooks/install-pi-cursor-sdk"',
 ]
 
@@ -267,3 +266,5 @@ hyperfine = "latest"
 hcloud = "latest"
 op = "latest"
 opencode = "latest"
+godot = "latest"
+wrangler = { version = "latest", allow_builds = ["esbuild", "sharp", "workerd"] }
