@@ -22,6 +22,11 @@ if test (uname) = Linux; and test -S /run/user/(id -u)/docker.sock
     set -gx DOCKER_HOST unix:///run/user/(id -u)/docker.sock
 end
 
+# systemd user ssh-agent.socket on Linux; keep a forwarded agent if one is set.
+if test (uname) = Linux; and test -z "$SSH_AUTH_SOCK"
+    set -gx SSH_AUTH_SOCK /run/user/(id -u)/ssh-agent.socket
+end
+
 if test (uname) = Linux; and test -z "$SSH_CONNECTION"; and type -q sway
     set XDG_SESSION_TYPE wayland
     set -x XDG_SESSION_DESKTOP sway
