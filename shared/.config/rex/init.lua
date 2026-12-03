@@ -63,3 +63,14 @@ do
 	})
 	rex.bind("ctrl+space>a", "annotate_selection")
 end
+
+-- rq: task queue palette actions (Queue: Tasks…, Groups…, Add Command…)
+-- Loaded only on machines that have the rq checkout.
+do
+	local rq_actions = os.getenv("HOME") .. "/code/laulauland/rq/rq_actions.lua"
+	local f = io.open(rq_actions, "r")
+	if f then
+		f:close()
+		dofile(rq_actions)
+	end
+end
