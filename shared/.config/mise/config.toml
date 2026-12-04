@@ -56,6 +56,7 @@ run = [
 "~/.config/rex" = { source = "~/code/laulauland/dotfiles/shared/.config/rex", mode = "symlink-each" }
 "~/.config/tmux" = { source = "~/code/laulauland/dotfiles/shared/.config/tmux", mode = "symlink-each" }
 "~/.config/wezterm" = { source = "~/code/laulauland/dotfiles/shared/.config/wezterm", mode = "symlink-each" }
+"~/.config/atuin/config.toml" = "~/code/laulauland/dotfiles/shared/.config/atuin/config.toml"
 "~/.config/ripgrep" = "~/code/laulauland/dotfiles/shared/.config/ripgrep"
 "~/.config/starship.toml" = "~/code/laulauland/dotfiles/shared/.config/starship.toml"
 
