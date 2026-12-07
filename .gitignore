@@ -20,12 +20,16 @@ opensrc/
 
 # Claude Code writes marketplace skills here at runtime.
 shared/.agents/skills/synced/
+shared/.agents/skills/.trash/
 
 # Third-party skills cloned with jj into ~/.local/share/agent-skills and linked here.
 shared/.agents/skills/anatomy
 
 # Installed by terminal-browser; a link into ~/.local/share/terminal-browser.
 shared/.agents/skills/terminal-browser
+
+# Installed by baku; a link into ~/.local/share/baku/current/skills/baku.
+shared/.agents/skills/baku
 
 # Python bytecode caches.
 __pycache__/
