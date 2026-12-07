@@ -277,3 +277,4 @@ gcloud = "592.0.0"
 just = "1.58.0"
 godot = "latest"
 wrangler = { version = "latest", allow_builds = ["esbuild", "sharp", "workerd"] }
+sccache = "latest"
