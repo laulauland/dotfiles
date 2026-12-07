@@ -8,7 +8,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "fable",
+  "model": "opus",
   "hooks": {
     "Notification": [
       {
@@ -80,11 +80,11 @@
     "command": "bash ~/.claude/scripts/statusline-wrapper.sh"
   },
   "enabledPlugins": {
-    "figma@claude-plugins-official": true,
+    "figma@claude-plugins-official": false,
     "slack@claude-plugins-official": true,
-    "cloudflare@claude-plugins-official": true,
+    "cloudflare@claude-plugins-official": false,
     "cc-plugin-you-should-know@builtin": true,
-    "planetscale@planetscale": true
+    "planetscale@planetscale": false
   },
   "extraKnownMarketplaces": {
     "planetscale": {
